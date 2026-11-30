@@ -2032,9 +2032,7 @@
         const b = await buildShareImage();
         const f = new File([b], "christmas-tree.png", { type: "image/png" });
         const data =
-          navigator.canShare && navigator.canShare({ files: [f], text, url: SITE_URL })
-            ? { files: [f], text, url: SITE_URL }
-            : { text, url: SITE_URL };
+          navigator.canShare && navigator.canShare({ files: [f] }) ? { files: [f], text } : { text };
         await navigator.share(data);
         return;
       }
