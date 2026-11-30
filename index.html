@@ -150,7 +150,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   .tools{right:max(14px,env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));gap:8px}
   .brand{height:52px}
   .sel.small,.chip{font-size:14px;min-height:40px}
-  .sel.small{padding:0 28px 0 10px;max-width:104px;text-overflow:ellipsis}
+  .sel.small{padding:0 28px 0 12px}
   .chip{padding:0 10px}
   .panel{left:10px;right:10px;width:auto;top:452px;bottom:0;border-radius:22px 22px 0 0;box-shadow:0 0 0 3px var(--ring),0 -10px 30px rgba(0,0,0,.5)}
   .phead{padding:16px 18px 8px;gap:10px}
@@ -951,7 +951,7 @@ S.cardOff=false;
 $('cardToggle').addEventListener('click',()=>{ S.cardOff=!S.cardOff; $('game').classList.toggle('card-off',S.cardOff); $('cardToggle').setAttribute('aria-expanded',String(!S.cardOff)); $('panel').inert=S.cardOff; cardToggleTx(); layout(); plink&&S.sound&&plink(); });
 const _renderStep=renderStep; renderStep=function(){ _renderStep(); cardToggleTx(); };
 const _renderResult=renderResult; renderResult=function(){ _renderResult(); cardToggleTx(); };
-const _applyLang=applyLang; applyLang=function(){ _applyLang(); cardToggleTx(); };
+const _applyLang=applyLang; applyLang=function(){ _applyLang(); [...$('langChip').options].forEach(o=>{ o.textContent=o.value.toUpperCase(); }); cardToggleTx(); };
 applyLang(); layout(); requestAnimationFrame(frame);
 window.__cts = {S, score, buildImage}; // for testing
 })();
