@@ -1071,7 +1071,8 @@ canvas {
   .actions {
     bottom: 0;
     margin-bottom: 0;
-    padding: 14px 0 calc(16px + env(safe-area-inset-bottom,0px));
+    padding: 28px 0 calc(16px + env(safe-area-inset-bottom,0px));
+    background: linear-gradient(180deg,rgba(30,15,34,0) 0,#1E0F22 22px);
   }
 }
 
@@ -1250,6 +1251,7 @@ canvas {
   top: calc(14px + env(safe-area-inset-top,0px));
   bottom: auto;
   border-color: #CBA046;
+  border-radius: 12px;
   background-color: rgba(19,0,0,.78);
   box-shadow: 0 3px 0 #130000;
 }

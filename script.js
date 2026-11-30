@@ -1463,10 +1463,13 @@
       if (k < 1) k = Math.min(W / 360, maxH / 340);
       x0 = Math.round(W / 2 - SCENE_DATA.cx * k);
       y0 = Math.round(head * dpr);
-      pn.style.top =
-        (gameState.cardBig
-          ? Math.round(Math.max(head + 8, innerHeight * 0.2))
-          : Math.round(head + (340 * k) / dpr)) + "px";
+      const topN = Math.round(head + (340 * k) / dpr);
+      // no resultado, o card aberto sobe só o necessário para caber o texto inteiro e os botões
+      const topB =
+        gameState.phase === "result"
+          ? Math.min(topN, Math.round(innerHeight - resultNeed()))
+          : Math.round(innerHeight * 0.2);
+      pn.style.top = (gameState.cardBig ? Math.max(head + 8, topB) : topN) + "px";
       if (gameState.cardOff) {
         k = Math.min(Math.floor(W / 310), Math.floor((H - head * dpr) / 360));
         if (k < 1) k = Math.min(W / 310, (H - head * dpr) / 360);
@@ -1487,6 +1490,29 @@
     }
     stage = { W, H, k, x0, y0, cr, portrait: isPortrait() };
     placeCardToggle();
+  }
+  // altura que o resultado precisa com o texto completo (mede o texto inteiro e guarda como altura mínima)
+  function resultNeed() {
+    const box = $("resultBox"),
+      p = $("ptext");
+    if (!box || !p || !gameState.result) return innerHeight * 0.8;
+    const typedTx = p.dataset.n;
+    p.style.minHeight = "";
+    p.textContent = STYLE_TEXTS[gameState.result.style][gameState.lang];
+    const ph = p.offsetHeight;
+    p.style.minHeight = ph + "px";
+    p.dataset.n = "";
+    p.dataset.n = typedTx;
+    updateTypedText(true);
+    const cs = getComputedStyle(box);
+    let h = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const kids = [...box.children];
+    kids.forEach((c) => {
+      h +=
+        c.offsetHeight +
+        (c.classList.contains("actions") ? 0 : parseFloat(getComputedStyle(c).marginTop) || 0);
+    });
+    return h + (parseFloat(cs.rowGap) || 0) * (kids.length - 1) + 2;
   }
   // botão de esconder/mostrar o card: preso à borda do card quando ele aparece
   function placeCardToggle() {
@@ -2281,6 +2307,7 @@
   renderResult = function () {
     baseRenderResult();
     updateCardToggleText();
+    layout();
   };
   const baseApplyLanguage = applyLanguage;
   applyLanguage = function () {
