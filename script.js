@@ -765,6 +765,9 @@
     if (id === "lof") {
       drawBirds(x, t);
     }
+    if (id === "fas") {
+      birdsFashion(x, t);
+    }
     if (id === "lar") {
       drawFireplaceFire(
         x,
@@ -871,39 +874,60 @@
     x.fillStyle = PALETTE.ouro;
     x.fillRect(wx + ww / 2 + 1, wy, 1, wh);
   }
-  function drawBirds(x, t) {
-    const [wx, wy, ww, wh] = [394, 22, 180, 132];
+  // pássaros voando na janela: asas para cima e para baixo, 9x4 px
+  const BIRD_UP = [
+      [0, 0],
+      [8, 0],
+      [1, 1],
+      [2, 1],
+      [6, 1],
+      [7, 1],
+      [3, 2],
+      [4, 2],
+      [5, 2],
+    ],
+    BIRD_DOWN = [
+      [3, 1],
+      [4, 1],
+      [5, 1],
+      [1, 2],
+      [2, 2],
+      [6, 2],
+      [7, 2],
+      [0, 3],
+      [8, 3],
+    ];
+  function drawBirds(x, t, [wx, wy, ww, wh] = [394, 22, 180, 132], n = 4, base = 0) {
     x.save();
     x.beginPath();
     x.rect(wx, wy, ww, wh);
     x.clip();
     x.fillStyle = PALETTE.noite;
-    const UP = [
-        [0, 0],
-        [1, 0],
-        [2, 1],
-        [3, 2],
-        [4, 1],
-        [5, 0],
-        [6, 0],
-      ],
-      DN = [
-        [0, 2],
-        [1, 1],
-        [2, 1],
-        [3, 2],
-        [4, 1],
-        [5, 1],
-        [6, 2],
-      ];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < n; i++) {
       const span = ww + 40;
-      const bx = (wx - 20 + ((t * (10 + i * 2) + i * 47) % span)) | 0,
-        by = (wy + 18 + i * 13 + Math.sin(t * 1.2 + i * 2) * 4) | 0;
-      const P = Math.floor(t * 5 + i) % 2 ? UP : DN;
+      const bx = (wx - 20 + ((t * (10 + i * 2) + i * 47 + base) % span)) | 0,
+        by =
+          (wy +
+            Math.min(12, wh / 4) +
+            i * Math.max(7, (wh - Math.min(24, wh / 2)) / n) +
+            Math.sin(t * 1.2 + i * 2) * 3) |
+          0;
+      const P = Math.floor(t * 5 + i) % 2 ? BIRD_UP : BIRD_DOWN;
       P.forEach(([dx, dy]) => x.fillRect(bx + dx, by + dy, 1, 1));
     }
     x.restore();
+  }
+  // Fashion: pássaros no céu rosa (entre o caixilho do meio e os prédios), com o caixilho vertical redesenhado por cima
+  function birdsFashion(x, t) {
+    const wx = 394,
+      wy = 90,
+      ww = 106,
+      wh = 32;
+    drawBirds(x, t, [wx, wy, ww, wh], 3, 90);
+    x.fillStyle = PALETTE.cinza;
+    x.fillRect(wx + 52, wy, 2, wh);
+    x.fillStyle = PALETTE.grafite;
+    x.fillRect(wx + 54, wy, 1, wh);
   }
 
   /* ---------- luzinhas ---------- */
