@@ -1955,7 +1955,10 @@
     lines.slice(0, 5).forEach((l, i) => x.fillText(l, 540, y + i * 40));
     x.font = '16px "Press Start 2P", monospace';
     x.fillStyle = "#CBCBCB";
-    x.fillText("CHRISTMAS TREE SIMULATOR", 540, 1322);
+    x.fillText("CHRISTMAS TREE SIMULATOR", 540, 1296);
+    x.font = '13px "Press Start 2P", monospace';
+    x.fillStyle = "#85828A";
+    x.fillText("oknatalia.github.io/christmas-tree-simulator", 540, 1328);
     return new Promise((res) => c.toBlob((b) => res(b), "image/png"));
   }
   let downloadsApi = null;
@@ -2010,15 +2013,18 @@
     document.body.appendChild(m);
     close.focus();
   }
+  const SITE_URL = "https://oknatalia.github.io/christmas-tree-simulator/";
   async function share() {
     const r = gameState.result;
-    const text = uiText().shareText(styleTitle(r, gameState.lang));
+    const text = uiText().shareText(styleTitle(r, gameState.lang)) + " " + SITE_URL;
     try {
       if (navigator.share) {
         const b = await buildShareImage();
         const f = new File([b], "christmas-tree.png", { type: "image/png" });
         const data =
-          navigator.canShare && navigator.canShare({ files: [f] }) ? { files: [f], text } : { text };
+          navigator.canShare && navigator.canShare({ files: [f], text, url: SITE_URL })
+            ? { files: [f], text, url: SITE_URL }
+            : { text, url: SITE_URL };
         await navigator.share(data);
         return;
       }
