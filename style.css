@@ -1,5 +1,4 @@
 :root {
-  color-scheme: light;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top,0px);
   padding-bottom: env(safe-area-inset-bottom,0px);
@@ -13,8 +12,6 @@ body {
   margin: 0;
   padding: 0;
   font: 14px -apple-system,BlinkMacSystemFont,sans-serif;
-  background: #fff;
-  color: #000;
 }
 
 img {
@@ -27,17 +24,13 @@ img {
 
 /* Layout: canvas scene (integer-scaled pixel art) + side panel on desktop, scene over panel on phones. Single dark look. */
 :root {
-  --night: #1E0F22; /* page ground: Violeta noite */
-  --panel: #1E0F22; /* panel surface */
-  --panel-2: #3B3940; /* raised tiles: Grafite */
-  --line: #4B2E63; /* hairlines, frames: Violeta */
-  --ink: #FFFFFF; /* main text */
-  --muted: #CBCBCB; /* secondary text */
-  --gold: #CBA046; /* accent: lights, selection */
-  --red: #FC1B14; /* christmas red */
-  --pine: #3E9B2F;
-  --display: "Press Start 2P", ui-monospace, "Courier New", monospace;
-  --body: "IBM Plex Mono", ui-monospace, "Courier New", monospace;
+  --color-page: #1E0F22;
+  --color-border: #4B2E63;
+  --color-text: #FFFFFF;
+  --color-text-muted: #CBCBCB;
+  --color-gold: #CBA046;
+  --font-display: "Press Start 2P", ui-monospace, "Courier New", monospace;
+  --font-body: "IBM Plex Mono", ui-monospace, "Courier New", monospace;
   color-scheme: dark;
 }
 
@@ -46,9 +39,9 @@ html, body {
 }
 
 body {
-  background: var(--night);
-  color: var(--ink);
-  font-family: var(--body);
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-body);
   font-size: 15px;
   font-weight: 500;
   overflow: hidden;
@@ -60,13 +53,12 @@ button {
 }
 
 canvas {
-  image-rendering: pixelated;
   image-rendering: crisp-edges;
   display: block;
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--color-gold);
   outline-offset: 2px;
 }
 
@@ -77,16 +69,8 @@ canvas {
   overflow: hidden;
 }
 
-#startbg {
-  position: absolute;
-  left: 0;
-  top: 0;
-}
-
 .start-inner {
-  position: relative;
   height: 100%;
-  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
@@ -97,54 +81,15 @@ canvas {
   gap: 22px;
 }
 
-.logo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  filter: drop-shadow(3px 0 0 #130000) drop-shadow(-3px 0 0 #130000) drop-shadow(0 3px 0 #130000) drop-shadow(0 -3px 0 #130000) drop-shadow(0 6px 0 rgba(0,0,0,.45));
-}
-
-.logo .l1 {
-  font-family: var(--display);
-  font-size: clamp(22px,5.4vw,52px);
-  line-height: 1.15;
-  letter-spacing: .02em;
-  background: linear-gradient(#F8DFB7 0 34%,#FAE71B 34% 66%,#D9822B 66%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.logo .l2 {
-  font-family: var(--display);
-  font-size: clamp(11px,2.2vw,20px);
-  color: #F8DFB7;
-  background: var(--red);
-  padding: 8px 14px 7px;
-  letter-spacing: .12em;
-  box-shadow: inset 0 -3px 0 #A00D12, inset 0 3px 0 #FF96B7;
-}
-
 .tagline {
-  max-width: 32ch;
-  font-size: clamp(16px,2vw,20px);
-  line-height: 1.35;
-  color: var(--ink);
-  text-shadow: 0 2px 0 #130000;
   text-wrap: balance;
 }
 
 .cta {
-  font-family: var(--display);
+  font-family: var(--font-display);
   font-size: clamp(14px,1.8vw,16px);
-  background: #FAE71B;
-  color: #130000;
   border: 0;
-  padding: 16px 22px 14px;
   cursor: pointer;
-  box-shadow: inset 0 -4px 0 #D9822B, inset 0 3px 0 #FFFFFF, 0 0 0 3px #130000, 0 6px 0 3px rgba(0,0,0,.35);
-  animation: twinkle 2.4s steps(2) infinite;
 }
 
 .cta:hover {
@@ -170,42 +115,41 @@ canvas {
 .sel {
   appearance: none;
   -webkit-appearance: none;
-  font-family: var(--body);
+  font-family: var(--font-body);
   font-size: 16px;
-  color: var(--ink);
+  color: var(--color-text);
   background-color: rgba(30,15,34,.85);
-  border: 2px solid var(--line);
+  border: 2px solid var(--color-border);
   border-radius: 0;
   padding: 8px 34px 8px 12px;
   cursor: pointer;
   min-height: 44px;
-  background-image: linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(-45deg,transparent 50%,var(--gold) 50%);
+  background-image: linear-gradient(45deg,transparent 50%,var(--color-gold) 50%),linear-gradient(-45deg,transparent 50%,var(--color-gold) 50%);
   background-position: calc(100% - 18px) 55%,calc(100% - 12px) 55%;
   background-size: 6px 6px;
   background-repeat: no-repeat;
 }
 
 .sel:hover {
-  border-color: var(--muted);
+  border-color: var(--color-text-muted);
 }
 
 .sel option {
   background: #1E0F22;
-  color: var(--ink);
+  color: var(--color-text);
 }
 
 .sel.small {
   font-size: 14px;
   min-height: 34px;
-  padding: 5px 30px 5px 9px;
 }
 
 /* ---------- GAME (opção C, card Noite) ---------- */
 :root {
-  --card: rgba(30,15,34,.95);
-  --card-solid: #1E0F22;
-  --ring: #4B2E63;
-  --tile: rgba(19,0,0,.45);
+  --color-card: rgba(30,15,34,.95);
+  --color-card-solid: #1E0F22;
+  --color-ring: #4B2E63;
+  --color-tile: rgba(19,0,0,.45);
 }
 
 #game {
@@ -264,7 +208,7 @@ canvas {
   background-color: rgba(19,0,0,.8);
   box-shadow: 0 0 0 2px #CBA046;
   color: #FFFFFF;
-  font-family: var(--body);
+  font-family: var(--font-body);
   font-size: 17px;
 }
 
@@ -294,8 +238,8 @@ canvas {
   min-height: 0;
   border-radius: 20px;
   overflow: hidden;
-  background: var(--card);
-  box-shadow: 0 0 0 3px var(--ring),0 0 0 6px rgba(0,0,0,.45),0 18px 40px rgba(0,0,0,.5);
+  background: var(--color-card);
+  box-shadow: 0 0 0 3px var(--color-ring),0 0 0 6px rgba(0,0,0,.45),0 18px 40px rgba(0,0,0,.5);
 }
 
 .phead {
@@ -314,7 +258,7 @@ canvas {
 .progress i {
   height: 10px;
   border-radius: 5px;
-  background: var(--ring);
+  background: var(--color-ring);
 }
 
 .progress i.done {
@@ -331,7 +275,7 @@ canvas {
 
 .steptitle {
   margin: 0;
-  font-family: var(--display);
+  font-family: var(--font-display);
   font-size: 17px;
   line-height: 1.5;
   color: #FFFFFF;
@@ -342,13 +286,13 @@ canvas {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-family: var(--body);
+  font-family: var(--font-body);
   font-size: 16px;
   color: #CBCBCB;
 }
 
 .count {
-  font-family: var(--display);
+  font-family: var(--font-display);
   font-size: 13px;
   color: #130000;
   background: #FAE71B;
@@ -390,7 +334,7 @@ canvas {
   gap: 10px;
   align-content: start;
   scrollbar-width: thin;
-  scrollbar-color: var(--ring) transparent;
+  scrollbar-color: var(--color-ring) transparent;
 }
 
 .options:has(.k-bg) {
@@ -409,8 +353,8 @@ canvas {
   z-index: 2;
   margin: 0;
   padding: 10px 0 4px;
-  background: var(--card-solid);
-  font-family: var(--body);
+  background: var(--color-card-solid);
+  font-family: var(--font-body);
   font-weight: 700;
   font-size: 13px;
   letter-spacing: .08em;
@@ -423,8 +367,8 @@ canvas {
   min-height: 88px;
   border: 0;
   border-radius: 12px;
-  background: var(--tile);
-  box-shadow: 0 0 0 2px var(--ring);
+  background: var(--color-tile);
+  box-shadow: 0 0 0 2px var(--color-ring);
   padding: 10px 4px 8px;
   display: flex;
   flex-direction: column;
@@ -441,7 +385,7 @@ canvas {
 }
 
 .opt[aria-pressed="true"] {
-  background: var(--ring);
+  background: var(--color-ring);
   box-shadow: 0 0 0 3px #FAE71B;
 }
 
@@ -480,21 +424,13 @@ canvas {
   height: 72px;
 }
 
-.opt.k-top canvas {
-  height: 52px;
-}
-
 .opt.k-light canvas {
   height: 28px;
   margin: 10px 0;
 }
 
-.opt.k-extra canvas {
-  height: 44px;
-}
-
 .opt span {
-  font-family: var(--body);
+  font-family: var(--font-body);
   font-size: 13px;
   line-height: 1.15;
   color: #FFFFFF;
@@ -518,7 +454,7 @@ canvas {
   border: 0;
   border-radius: 27px;
   cursor: pointer;
-  font-family: var(--display);
+  font-family: var(--font-display);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: .04em;
@@ -547,7 +483,7 @@ canvas {
 .btn.ghost {
   background: transparent;
   color: #FFFFFF;
-  box-shadow: inset 0 0 0 3px var(--ring);
+  box-shadow: inset 0 0 0 3px var(--color-ring);
 }
 
 .btn.ghost:hover {
@@ -581,7 +517,7 @@ canvas {
 }
 
 .eyebrow {
-  font-family: var(--body);
+  font-family: var(--font-body);
   font-weight: 600;
   font-size: 13px;
   letter-spacing: .1em;
@@ -591,7 +527,7 @@ canvas {
 
 .stylename {
   margin: 0;
-  font-family: var(--display);
+  font-family: var(--font-display);
   font-size: 24px;
   line-height: 1.35;
   color: #FAE71B;
@@ -600,7 +536,7 @@ canvas {
 }
 
 .touch {
-  font-family: var(--display);
+  font-family: var(--font-display);
   font-size: 11px;
   line-height: 1.6;
   color: #F8DFB7;
@@ -608,7 +544,7 @@ canvas {
 
 .ptext {
   margin: 12px 0 0;
-  font-family: var(--body);
+  font-family: var(--font-body);
   font-size: 18px;
   line-height: 1.5;
   min-height: 5.8em;
@@ -642,7 +578,7 @@ canvas {
 }
 
 .waiting {
-  font-family: var(--body);
+  font-family: var(--font-body);
   font-size: 19px;
   color: #CBCBCB;
   line-height: 1.5;
@@ -723,7 +659,6 @@ canvas {
     left: max(14px,env(safe-area-inset-left,0px));
     top: calc(12px + env(safe-area-inset-top,0px));
     width: auto;
-    height: 58px;
   }
 
   .tools {
@@ -756,7 +691,7 @@ canvas {
     top: 452px;
     bottom: 0;
     border-radius: 22px 22px 0 0;
-    box-shadow: 0 0 0 3px var(--ring),0 -10px 30px rgba(0,0,0,.5);
+    box-shadow: 0 0 0 3px var(--color-ring),0 -10px 30px rgba(0,0,0,.5);
   }
 
   .phead {
@@ -792,8 +727,8 @@ canvas {
 
   .nav {
     padding: 12px 18px calc(16px + env(safe-area-inset-bottom,0px));
-    background: var(--card-solid);
-    box-shadow: inset 0 3px 0 var(--ring);
+    background: var(--color-card-solid);
+    box-shadow: inset 0 3px 0 var(--color-ring);
   }
 
   .btn {
@@ -988,12 +923,12 @@ canvas {
   cursor: pointer;
   color: #FFFFFF;
   background: #1E0F22;
-  box-shadow: 0 0 0 3px var(--ring),0 4px 12px rgba(0,0,0,.45);
+  box-shadow: 0 0 0 3px var(--color-ring),0 4px 12px rgba(0,0,0,.45);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-family: var(--body);
+  font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
 }
@@ -1026,7 +961,7 @@ canvas {
 
 #game.card-off .card-toggle span {
   display: inline;
-  font-family: var(--display);
+  font-family: var(--font-display);
   font-size: 11px;
   line-height: 1.3;
   white-space: nowrap;
@@ -1056,7 +991,7 @@ canvas {
     width: 64px;
     height: 22px;
     border-radius: 11px;
-    box-shadow: 0 0 0 2px var(--ring);
+    box-shadow: 0 0 0 2px var(--color-ring);
   }
 
   .card-toggle svg {
@@ -1147,8 +1082,8 @@ canvas {
   bottom: calc(24px + env(safe-area-inset-bottom,0px));
   transform: translateX(-50%);
   background: #130000;
-  border: 2px solid var(--gold);
-  color: var(--ink);
+  border: 2px solid var(--color-gold);
+  color: var(--color-text);
   padding: 10px 14px;
   font-size: 15px;
   z-index: 50;
@@ -1179,12 +1114,12 @@ canvas {
   max-width: min(86vw,420px);
   max-height: 72vh;
   height: auto;
-  box-shadow: 0 0 0 3px var(--gold);
+  box-shadow: 0 0 0 3px var(--color-gold);
 }
 
 .modal p {
   font-size: 15px;
-  color: var(--ink);
+  color: var(--color-text);
   text-align: center;
 }
 
