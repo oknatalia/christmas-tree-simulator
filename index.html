@@ -201,7 +201,8 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 }
 
 /* esconder o card e ver só o cenário */
-.panel{transition:transform .28s ease,visibility .28s}
+.panel{transition:transform .28s ease,visibility .28s,top .28s ease}
+.card-toggle{transition:top .28s ease}
 #game.card-off .panel{transform:translateX(calc(-100% - 60px));visibility:hidden}
 .card-toggle{position:absolute;z-index:3;width:40px;height:40px;padding:0;border:0;border-radius:50%;cursor:pointer;color:#FFFFFF;background:#1E0F22;
   box-shadow:0 0 0 3px var(--ring),0 4px 12px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--body);font-size:14px;font-weight:600}
@@ -231,6 +232,13 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   .actions{bottom:0;margin-bottom:0;padding:14px 0 calc(16px + env(safe-area-inset-bottom,0px))}
 }
 @media (orientation: landscape) and (max-height: 500px){ .result{padding-bottom:0} .actions{bottom:0;margin-bottom:0;padding:8px 0 10px} }
+
+/* celular: a alça e o topo do card aceitam arrastar */
+@media (orientation: portrait) and (max-width: 1000px), (max-width: 760px) and (min-height: 501px){
+  .card-toggle,.phead{touch-action:none}
+  .card-toggle::before{content:"";position:absolute;inset:-14px -24px}
+  #game.card-big .card-toggle svg{transform:rotate(-90deg)}
+}
 
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#130000;border:2px solid var(--gold);color:var(--ink);padding:10px 14px;font-size:15px;z-index:50;max-width:min(90vw,420px);text-align:center}
 .modal{position:fixed;inset:0;background:rgba(19,0,0,.86);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
@@ -536,7 +544,7 @@ ORN.forEach(o=>{ o.vars = (DATA.variantes[o.id]||[o.id]); if(GARLAND[o.id]) o.ga
 /* ---------- camada de luz: Bayer 4x4, de 0 a 16 níveis ---------- */
 const BAYER4 = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
 const PAT = []; (()=>{ const [c,x]=mk(4,4); for(let lv=0;lv<=16;lv++){ x.clearRect(0,0,4,4); x.fillStyle='#000'; for(let j=0;j<4;j++) for(let i=0;i<4;i++) if(BAYER4[j][i]<lv) x.fillRect(i,j,1,1); PAT[lv]=x.createPattern((()=>{ const [c2,x2]=mk(4,4); x2.drawImage(c,0,0); return c2; })(),'repeat'); } })();
-const EXW=1920, EXH=1160, EXL=640, EXT=400;
+const EXW=1600, EXH=1000, EXL=480, EXT=320;
 let [MIXC, MIXX] = mk(SCW, SCH);
 function ensureMix(w,h){ if(MIXC.width<w||MIXC.height<h){ [MIXC,MIXX]=mk(Math.max(w,MIXC.width),Math.max(h,MIXC.height)); } }
 function drawLayered(x, base, lit, lv, dx=0, dy=0){
@@ -662,13 +670,13 @@ function drawScene(x,W,H,t,opt){
 }
 
 /* ---------- palco: cenário estendido (parede e piso continuam embaixo do card), escala inteira ---------- */
-// as extensões são grandes, então só ficam carregadas as dos últimos cenários vistos
-const EXTI={}, extOrder=[];
-function extImgs(id){ let e=EXTI[id];
-  if(!e){ e=EXTI[id]={base:null,lit:null,ver:0};
-    ['','_luz'].forEach(suf=>{ const i=new Image(); i.onload=()=>{ if(suf) e.lit=i; else e.base=i; e.ver++; }; i.src='a/ext_'+id+suf+'.png'; });
-    extOrder.push(id); while(extOrder.length>3) delete EXTI[extOrder.shift()]; }
-  return e; }
+// extensões: as sem luz de todas as salas carregam aos poucos assim que o jogo abre; as com luz, só das últimas salas
+const EXB={}, EXLZ={}, luzOrder=[]; let extVer=0, extPre=false;
+function loadImg(src,cb){ const i=new Image(); i.onload=()=>cb(i); i.src=src; }
+function extBase(id){ if(!(id in EXB)){ EXB[id]=null; loadImg('a/ext_'+id+'.png',i=>{ EXB[id]=i; extVer++; }); } return EXB[id]; }
+function extLuz(id){ if(!(id in EXLZ)){ EXLZ[id]=null; luzOrder.push(id); while(luzOrder.length>2) delete EXLZ[luzOrder.shift()];
+  loadImg('a/ext_'+id+'_luz.png',i=>{ if(id in EXLZ){ EXLZ[id]=i; extVer++; } }); } return EXLZ[id]; }
+function preloadExt(){ if(extPre) return; extPre=true; BGS.forEach((b,i)=>setTimeout(()=>extBase(b.id),250*i)); }
 let EXTL=null, EXTLX=null, extKey='';
 let GEO=null;
 function drawStage(t,opt){
@@ -678,10 +686,16 @@ function drawStage(t,opt){
   if(!id){ drawVila(t); return; }
   drawScene(null,SCW,SCH,t,opt);
   x.fillStyle=PAL.ink; x.fillRect(0,0,g.W,g.H);
-  const e=extImgs(id), lv=opt.light||0;
-  if(e.base){
+  preloadExt();
+  const lv=opt.light||0, base=extBase(id), lit=(S.phase!=='build'||S.step>=5)?extLuz(id):null;
+  if(!base){   // enquanto a extensão carrega: as bordas da sala esticadas, sem faixa escura
+    const w=Math.round(SCW*k), h=Math.round(SCH*k);
+    x.drawImage(BUF,0,0,1,SCH,0,g.y0,g.x0,h); x.drawImage(BUF,SCW-1,0,1,SCH,g.x0+w,g.y0,g.W-g.x0-w,h);
+    x.drawImage(BUF,0,SCH-1,SCW,1,0,g.y0+h,g.W,g.H-g.y0-h); x.drawImage(BUF,0,0,SCW,1,0,0,g.W,g.y0);
+  }
+  if(base){
     if(!EXTL){ [EXTL,EXTLX]=mk(EXW,EXH); EXTLX.imageSmoothingEnabled=false; }
-    const key=id+'|'+(e.lit?lv:0)+'|'+e.ver; if(key!==extKey){ drawLayered(EXTLX,e.base,e.lit,lv); extKey=key; }
+    const key=id+'|'+(lit?lv:0)+'|'+extVer; if(key!==extKey){ drawLayered(EXTLX,base,lit,lv); extKey=key; }
     const a0=Math.max(0,Math.floor(EXL-g.x0/k)), b0=Math.max(0,Math.floor(EXT-g.y0/k));
     const a1=Math.min(EXW,Math.ceil(EXL+(g.W-g.x0)/k)), b1=Math.min(EXH,Math.ceil(EXT+(g.H-g.y0)/k));
     if(a1>a0&&b1>b0) x.drawImage(EXTL,a0,b0,a1-a0,b1-b0, Math.round(g.x0+(a0-EXL)*k), Math.round(g.y0+(b0-EXT)*k), Math.round((a1-a0)*k), Math.round((b1-b0)*k));
@@ -751,7 +765,7 @@ function layout(){ const dpr=window.devicePixelRatio||1;
     const head=innerHeight<700?72:92; const maxH=innerHeight*0.52*dpr;
     k=Math.min(Math.floor(W/360), Math.floor(maxH/340)); if(k<1) k=Math.min(W/360, maxH/340);
     x0=Math.round(W/2-DATA.cx*k); y0=Math.round(head*dpr);
-    pn.style.top=Math.round(head+340*k/dpr)+'px';
+    pn.style.top=(S.cardBig?Math.round(Math.max(head+8,innerHeight*0.2)):Math.round(head+340*k/dpr))+'px';
     if(S.cardOff){ k=Math.min(Math.floor(W/310),Math.floor((H-head*dpr)/360)); if(k<1) k=Math.min(W/310,(H-head*dpr)/360);
       x0=Math.round(W/2-DATA.cx*k); y0=Math.round(head*dpr+(H-head*dpr-360*k)/2); }
   } else {
@@ -767,7 +781,7 @@ function layout(){ const dpr=window.devicePixelRatio||1;
 function placeToggle(){ const b=$('cardToggle'); if(!b) return;
   if(S.cardOff||S.screen!=='game'){ b.style.left=''; b.style.top=''; return; }
   const p=$('panel'), l=p.offsetLeft, t=p.offsetTop, w=p.offsetWidth;   // sem o deslocamento da animação
-  if(isPortrait()){ b.style.left=Math.round(l+w/2-32)+'px'; b.style.top=Math.round(t+6)+'px'; }
+  if(isPortrait()){ b.style.left=Math.round(l+w/2-32)+'px'; b.style.top=Math.round((parseFloat(p.style.top)||t)+6)+'px'; }
   else { b.style.left=Math.round(l+w-20)+'px'; b.style.top=Math.round(t+22)+'px'; } }
 addEventListener('resize',layout);
 
@@ -948,7 +962,23 @@ function cardTitle(){ const u=T(); if(S.phase==='build') return u.steps[S.step];
 function cardToggleTx(){ const t=CARD_TX[S.lang]||CARD_TX.pt, b=$('cardToggle'), nome=cardTitle(); $('cardToggleTx').textContent=nome;
   const lbl=S.cardOff?t[1]+': '+nome:t[0]; b.setAttribute('aria-label',lbl); b.title=lbl; }
 S.cardOff=false;
-$('cardToggle').addEventListener('click',()=>{ S.cardOff=!S.cardOff; $('game').classList.toggle('card-off',S.cardOff); $('cardToggle').setAttribute('aria-expanded',String(!S.cardOff)); $('panel').inert=S.cardOff; cardToggleTx(); layout(); plink&&S.sound&&plink(); });
+S.cardBig=false;
+// três alturas no celular: fechado, normal e aberto; no computador, só aberto/fechado
+function setCard(st){ S.cardOff=st==='off'; S.cardBig=st==='big'&&isPortrait(); $('game').classList.toggle('card-off',S.cardOff); $('game').classList.toggle('card-big',S.cardBig);
+  $('cardToggle').setAttribute('aria-expanded',String(!S.cardOff)); $('panel').inert=S.cardOff; cardToggleTx(); layout(); }
+let dragSkip=false;
+$('cardToggle').addEventListener('click',()=>{ if(dragSkip){ dragSkip=false; return; } setCard(S.cardOff?'normal':S.cardBig?'normal':'off'); });
+// arrastar a folha no celular: para cima abre mais, para baixo fecha (como um modal)
+(()=>{ const pn=$('panel'), tg=$('cardToggle'); let y0=null, dy=0, moved=false;
+  const down=(e)=>{ if(!isPortrait()) return; y0=e.clientY; dy=0; moved=false; pn.style.transition='none'; tg.style.transition='none'; };
+  const mv=(e)=>{ if(y0==null) return; dy=e.clientY-y0; if(Math.abs(dy)>8) moved=true; if(!moved||S.cardOff) return;
+    const d=Math.max(dy,-(pn.offsetTop-70)); pn.style.transform='translateY('+d+'px)'; tg.style.transform='translateY('+d+'px)'; e.preventDefault(); };
+  const up=()=>{ if(y0==null) return; y0=null; pn.style.transition=''; tg.style.transition=''; pn.style.transform=''; tg.style.transform='';
+    if(!moved) return; dragSkip=true; setTimeout(()=>{ dragSkip=false; },350);
+    if(S.cardOff){ if(dy<-30) setCard('normal'); return; }
+    if(dy>70) setCard(S.cardBig?'normal':'off'); else if(dy<-50) setCard('big'); };
+  [tg, pn.querySelector('.phead'), $('resultBox')].forEach(el=>{ el.addEventListener('pointerdown',(e)=>{ if(el.id==='resultBox' && (el.scrollTop>0 || e.target.closest('button'))) return; down(e); }); });
+  addEventListener('pointermove',mv,{passive:false}); addEventListener('pointerup',up); addEventListener('pointercancel',up); })();
 const _renderStep=renderStep; renderStep=function(){ _renderStep(); cardToggleTx(); };
 const _renderResult=renderResult; renderResult=function(){ _renderResult(); cardToggleTx(); };
 const _applyLang=applyLang; applyLang=function(){ _applyLang(); [...$('langChip').options].forEach(o=>{ o.textContent=o.value.toUpperCase(); }); cardToggleTx(); };
