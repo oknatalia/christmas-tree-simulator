@@ -1490,11 +1490,16 @@
   }
   // botão de esconder/mostrar o card: preso à borda do card quando ele aparece
   function placeCardToggle() {
-    const b = $("cardToggle");
+    const b = $("cardToggle"),
+      ex = $("cardExpand");
     if (!b) return;
     if (gameState.cardOff || gameState.screen !== "game") {
       b.style.left = "";
       b.style.top = "";
+      if (ex) {
+        ex.style.left = "";
+        ex.style.top = "";
+      }
       return;
     }
     const p = $("panel"),
@@ -1502,8 +1507,13 @@
       t = p.offsetTop,
       w = p.offsetWidth; // sem o deslocamento da animação
     if (isPortrait()) {
-      b.style.left = Math.round(l + w / 2 - 32) + "px";
-      b.style.top = Math.round((parseFloat(p.style.top) || t) + 6) + "px";
+      const top = Math.round((parseFloat(p.style.top) || t) + 10); // celular: canto superior direito do card
+      b.style.left = Math.round(l + w - 14 - 36) + "px";
+      b.style.top = top + "px";
+      if (ex) {
+        ex.style.left = Math.round(l + w - 14 - 36 - 8 - 36) + "px";
+        ex.style.top = top + "px";
+      }
     } else {
       b.style.left = Math.round(l + w - 20) + "px";
       b.style.top = Math.round(t + 22) + "px";
@@ -2159,9 +2169,9 @@
     requestAnimationFrame(drawFrame);
   }
   const CARD_TOGGLE_TEXTS = {
-    pt: ["Esconder opções", "Opções"],
-    en: ["Hide options", "Options"],
-    es: ["Ocultar opciones", "Opciones"],
+    pt: ["Esconder opções", "Opções", "Expandir", "Recolher"],
+    en: ["Hide options", "Options", "Expand", "Collapse"],
+    es: ["Ocultar opciones", "Opciones", "Expandir", "Contraer"],
   };
   // card fechado: o botão mostra o título do card (a etapa atual ou o estilo do resultado)
   function cardTitle() {
@@ -2178,6 +2188,13 @@
     const lbl = gameState.cardOff ? t[1] + ": " + nome : t[0];
     b.setAttribute("aria-label", lbl);
     b.title = lbl;
+    const ex = $("cardExpand");
+    if (ex) {
+      const le = gameState.cardBig ? t[3] : t[2];
+      ex.setAttribute("aria-label", le);
+      ex.title = le;
+      ex.setAttribute("aria-expanded", String(!!gameState.cardBig));
+    }
   }
   gameState.cardOff = false;
   gameState.cardBig = false;
@@ -2198,7 +2215,10 @@
       ignoreNextToggleClick = false;
       return;
     }
-    setCardState(gameState.cardOff ? "normal" : gameState.cardBig ? "normal" : "off");
+    setCardState(gameState.cardOff ? "normal" : "off");
+  });
+  $("cardExpand").addEventListener("click", () => {
+    setCardState(gameState.cardBig ? "normal" : "big");
   });
   // arrastar a folha no celular: para cima abre mais, para baixo fecha (como um modal)
   (() => {

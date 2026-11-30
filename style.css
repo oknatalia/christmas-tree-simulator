@@ -903,8 +903,32 @@ canvas {
   transition: transform .28s ease,visibility .28s,top .28s ease;
 }
 
-.card-toggle {
+.card-toggle, .card-expand {
   transition: top .28s ease;
+}
+
+/* botão de expandir: só no celular em pé */
+.card-expand {
+  display: none;
+  position: absolute;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  color: #FFFFFF;
+  background: #1E0F22;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 2px var(--color-ring);
+}
+
+.card-expand svg {
+  transform: rotate(90deg);
+  transition: transform .2s;
+}
+
+.card-expand:hover {
+  box-shadow: 0 0 0 2px #FAE71B;
 }
 
 #game.card-off .panel {
@@ -987,10 +1011,10 @@ canvas {
     transform: translateY(calc(100% + 24px));
   }
 
-  .card-toggle {
-    width: 64px;
-    height: 22px;
-    border-radius: 11px;
+  .card-toggle, .card-expand {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
     box-shadow: 0 0 0 2px var(--color-ring);
   }
 
@@ -998,8 +1022,12 @@ canvas {
     transform: rotate(-90deg);
   }
 
-  .phead {
-    padding-top: 30px;
+  .progress {
+    margin-right: 88px;
+  }
+
+  .eyebrow {
+    padding-right: 88px;
   }
 
   #game.card-off .card-toggle {
@@ -1061,18 +1089,38 @@ canvas {
 
 /* celular: a alça e o topo do card aceitam arrastar */
 @media (orientation: portrait) and (max-width: 1000px), (max-width: 760px) and (min-height: 501px) {
-  .card-toggle, .phead {
+  .card-toggle, .card-expand, .phead, .eyebrow, .stylename, .touch {
     touch-action: none;
   }
 
-  .card-toggle::before {
-    content: "";
-    position: absolute;
-    inset: -14px -24px;
+  #game.card-big .card-expand svg {
+    transform: rotate(-90deg);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 1000px), (max-width: 760px) and (min-height: 501px) {
+  .card-expand {
+    display: flex;
   }
 
-  #game.card-big .card-toggle svg {
-    transform: rotate(-90deg);
+  #game.card-off .card-expand {
+    display: none;
+  }
+}
+
+/* celular: o botão de esconder vira um traço (minimizar), para não confundir com o de expandir */
+@media (orientation: portrait) and (max-width: 1000px), (max-width: 760px) and (min-height: 501px) {
+  #game:not(.card-off) .card-toggle svg {
+    display: none;
+  }
+
+  #game:not(.card-off) .card-toggle::after {
+    content: "";
+    display: block;
+    width: 12px;
+    height: 3px;
+    margin-top: 6px;
+    background: #FFFFFF;
   }
 }
 
