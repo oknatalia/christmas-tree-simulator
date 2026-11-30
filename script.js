@@ -1312,8 +1312,8 @@
       ah = Math.round(SCENE_H * s);
     x.fillStyle = PALETTE.noite;
     x.fillRect(0, 0, W, H);
-    x.fillStyle = PALETTE.azul;
-    x.fillRect(0, oy + ah - 1, W, H - (oy + ah) + 1);
+    x.fillStyle = PALETTE.ceu;
+    x.fillRect(0, oy + ah - 1, W, H - (oy + ah) + 1); // continua no tom da última linha da vila
     x.drawImage(images.bg_inicio, ox, oy, aw, ah);
     const fs = Math.max(5, Math.round(5 * s * 0.8));
     snowflakes.forEach((p) => {
@@ -1359,8 +1359,8 @@
     const bg = images.bg_inicio;
     x.fillStyle = PALETTE.noite;
     x.fillRect(0, 0, W, oy + 1); // céu continua para cima
-    x.fillStyle = PALETTE.azul;
-    x.fillRect(0, oy + ah - 1, W, H - (oy + ah) + 1); // neve na sombra continua para baixo
+    x.fillStyle = PALETTE.ceu;
+    x.fillRect(0, oy + ah - 1, W, H - (oy + ah) + 1); // continua no tom da última linha da vila       // neve na sombra continua para baixo
     if (ox > 0) {
       x.fillStyle = PALETTE.noite;
       x.fillRect(0, oy, ox + 1, ah);
