@@ -224,7 +224,7 @@
     { id: "bra", fit: ["div", "tro", "fun"], name: inLanguages("Branco", "White", "Blanco") },
     { id: "ter", fit: ["mis", "con", "rus", "tro"], name: inLanguages("Terroso", "Earthy", "Terroso") },
   ];
-  /* Paleta única do jogo (31 cores) — ver GDD, "Paleta do jogo" */
+  /* The game's single palette (31 colors), see the GDD, "Game palette" */
   const PALETTE = {
     ink: "#130000",
     noite: "#1E0F22",
@@ -266,7 +266,7 @@
     ["ornamentos", inLanguages("Ornamentos", "Ornaments", "Adornos")],
   ];
   const ORNAMENTS = [
-    // Bolas
+    // Baubles
     { id: "o_red", cat: "bolas", tags: { cla: 2, nos: 1 }, name: inLanguages("Vermelhas", "Red", "Rojas") },
     {
       id: "o_colb",
@@ -286,7 +286,7 @@
       tags: { rus: 2, mis: 1 },
       name: inLanguages("De madeira", "Wooden", "De madera"),
     },
-    // Laços e fitas
+    // Bows and ribbons
     {
       id: "o_vel",
       cat: "lacos",
@@ -311,7 +311,7 @@
       tags: { tro: 2, fun: 1 },
       name: inLanguages("Laços coloridos", "Colorful bows", "Lazos de colores"),
     },
-    // Figuras
+    // Figures
     {
       id: "o_san",
       cat: "figuras",
@@ -345,7 +345,7 @@
       tags: { fun: 2, tro: 1 },
       name: inLanguages("Capivara", "Capybara", "Capibara"),
     },
-    // Naturais (1 + 1)
+    // Natural (1 + 1)
     {
       id: "o_snow",
       cat: "naturais",
@@ -370,7 +370,7 @@
       tags: { tro: 1, fun: 1 },
       name: inLanguages("Flores coloridas", "Colorful flowers", "Flores de colores"),
     },
-    // Ornamentos
+    // Ornaments
     {
       id: "o_can",
       cat: "ornamentos",
@@ -545,8 +545,8 @@
     x.imageSmoothingEnabled = false;
     return [c, x];
   };
-  /* Paleta: toda cor desenhada no canvas passa por snap(). Cores fora da paleta viram a cor mais próxima;
-   em áreas grandes, quando nenhuma cor chega perto, viram um pontilhado (dither) de duas cores da paleta. */
+  /* Palette: every color drawn on the canvas goes through snap(). Off-palette colors become the nearest one;
+   in large areas, when no color is close enough, they become a dither of two palette colors. */
   const snapToPalette = (() => {
     const lin = (v) => {
       v /= 255;
@@ -654,7 +654,7 @@
   const SCENE_W = 640,
     SCENE_H = 360,
     FLOOR_Y = SCENE_DATA.F;
-  // estilo -> nome da paleta dos presentes
+  // style -> gift palette name
   const GIFT_PALETTE_BY_STYLE = {
     cla: "classico",
     div: "diva",
@@ -667,7 +667,7 @@
     min: "contemporaneo",
     max: "classico",
   };
-  // cores do festão e da fita (as mesmas das cenas aprovadas)
+  // tinsel and ribbon colors (same as the approved scenes)
   const GARLANDS = {
     o_tin: { cols: ["gelo", "rosa", "agua", "blush"].map((k) => PALETTE[k]), matte: false },
     o_raf: { cols: ["trigo", "trigo", "ouro"].map((k) => PALETTE[k]), matte: true },
@@ -677,7 +677,7 @@
     if (GARLANDS[o.id]) o.garland = GARLANDS[o.id];
   });
 
-  /* ---------- camada de luz: Bayer 4x4, de 0 a 16 níveis ---------- */
+  /* ---------- light layer: 4x4 Bayer, 0 to 16 levels ---------- */
   const BAYER_4X4 = [
     [0, 8, 2, 10],
     [12, 4, 14, 6],
@@ -747,7 +747,7 @@
     x.restore();
   }
 
-  /* ---------- animações dos cenários ---------- */
+  /* ---------- scene animations ---------- */
   function drawRoomAnimations(x, id, t, lv) {
     const k = reducedMotion ? 0 : Math.floor(t * 2.5) % 2;
     const suf = lv >= 8 ? "_luz" : "";
@@ -824,7 +824,7 @@
       });
     }
   }
-  /* fogo da lareira: redesenha as chamas a cada quadro (o fundo da boca é Ink, igual sem luz e com luz) */
+  /* fireplace fire: redraws the flames every frame (the firebox back is Ink, lit or unlit) */
   function drawFireplaceFire(x, ox, ow, chamas, lenhas, linha, t) {
     const k = reducedMotion ? 0 : Math.floor(t * 7) % 4;
     x.fillStyle = PALETTE.ink;
@@ -849,7 +849,7 @@
       x.fillRect(ox + 4, FLOOR_Y - 2, ow - 8, 2);
     }
   }
-  /* neve caindo na janela do Clássico (por cima do céu, com os caixilhos redesenhados por cima) */
+  /* snow falling in the Fireplace window (over the sky, with the window frames redrawn on top) */
   const WINDOW_SNOWFLAKES = Array.from({ length: 22 }, (_, i) => ({
     x: (i * 37) % 92,
     y: (i * 53) % 104,
@@ -874,7 +874,7 @@
     x.fillStyle = PALETTE.ouro;
     x.fillRect(wx + ww / 2 + 1, wy, 1, wh);
   }
-  // pássaros voando na janela: asas para cima e para baixo, 9x4 px
+  // birds flying past the window: wings up and down, 9x4 px
   const BIRD_UP = [
       [0, 0],
       [8, 0],
@@ -917,7 +917,7 @@
     }
     x.restore();
   }
-  // Fashion: pássaros no céu rosa (entre o caixilho do meio e os prédios), com o caixilho vertical redesenhado por cima
+  // Fashion: birds in the pink sky (between the middle frame and the buildings), with the vertical frame redrawn on top
   function birdsFashion(x, t) {
     const wx = 394,
       wy = 90,
@@ -930,7 +930,7 @@
     x.fillRect(wx + 54, wy, 1, wh);
   }
 
-  /* ---------- luzinhas ---------- */
+  /* ---------- fairy lights ---------- */
   function listBulbs(sel) {
     const list = [];
     if (!sel.lights.length) return list;
@@ -954,7 +954,7 @@
     return 1;
   }
 
-  /* ---------- cena (sempre desenhada em 640x360; a tela mostra o recorte do meio) ---------- */
+  /* ---------- scene (always drawn at 640x360; the screen shows the middle crop) ---------- */
   const [sceneBuffer, sceneCtx] = makeCanvas(SCENE_W, SCENE_H);
   const [lightLayer, lightCtx] = makeCanvas(SCENE_W, SCENE_H);
   function hooksTopToBottom(T) {
@@ -979,23 +979,23 @@
       b.drawImage(images.bg_inicio, 0, 0);
     }
     const extras = new Set(sel.extras);
-    // trem: metade de trás da volta passa atrás da árvore
-    let trem = null;
+    // train: the back half of the loop runs behind the tree
+    let train = null;
     if (extras.has("e_train")) {
       const a = opt.still ? 1.9 : t * 0.55;
       const im = images["trem_" + (reducedMotion || opt.still ? 1 : (Math.floor(t * 6) % 2) + 1)];
-      trem = {
+      train = {
         im,
         x: Math.round(SCENE_DATA.cx + Math.cos(a) * 112 - im.width / 2),
         y: Math.round(FLOOR_Y + 34 + Math.sin(a) * 12 - im.height),
         front: Math.sin(a) > 0,
       };
-      if (!trem.front) drawMaybeFlipped(b, trem.im, trem.x, trem.y, true);
+      if (!train.front) drawMaybeFlipped(b, train.im, train.x, train.y, true);
     }
     const tree = sel.tree ? images["tree_" + sel.tree] : null;
     if (tree) b.drawImage(tree, SCENE_DATA.tx, SCENE_DATA.ty);
     if (tree) {
-      // festão e fita de linho
+      // tinsel and linen ribbon
       const gs = sel.orn.map((id) => ORNAMENTS.find((o) => o.id === id)).filter((o) => o.garland);
       gs.slice(0, 2).forEach((o, gi) => {
         const G = o.garland;
@@ -1011,24 +1011,24 @@
           b.fillRect(px, py, 1, 1);
         });
       });
-      // fio do pisca-pisca
+      // fairy light wire
       if (sel.lights.length) {
         b.fillStyle = PALETTE.evergreen;
         SCENE_DATA.fio.forEach(([px, py]) => b.fillRect(px, py, 1, 1));
       }
-      // enfeites: regra de distribuição (cada tipo o mais longe possível do mesmo tipo)
+      // ornaments: placement rule (each type as far as possible from the same type)
       const types = sel.orn.map((id) => ORNAMENTS.find((o) => o.id === id)).filter((o) => !o.garland);
       if (types.length) {
-        const vez = {};
+        const variantCount = {};
         hooksTopToBottom(Math.min(8, types.length)).forEach((h) => {
           const o = types[h.t];
-          vez[o.id] = (vez[o.id] || 0) + 1;
-          const im = images[o.vars[(vez[o.id] - 1) % o.vars.length]];
+          variantCount[o.id] = (variantCount[o.id] || 0) + 1;
+          const im = images[o.vars[(variantCount[o.id] - 1) % o.vars.length]];
           if (im) b.drawImage(im, h.x - (im.width >> 1), h.y);
         });
       }
     }
-    // lâmpadas e topo: com opt.layer, também vão para uma camada própria (fica acima do escurecido e da vinheta)
+    // bulbs and topper: with opt.layer they also go to their own layer (above the darkening and the vignette)
     const L = opt.layer ? lightCtx : null;
     if (L) L.clearRect(0, 0, SCENE_W, SCENE_H);
     const bulbs = listBulbs(sel);
@@ -1039,7 +1039,7 @@
         const col = Lt.cols[bb.i % Lt.cols.length];
         const lit = idx < litCount;
         const br = lit && lv > 0 && !opt.still ? bulbBrightness(Lt, bb.i, t) : 1;
-        // lâmpada 3x3 com miolo claro; acesa, ganha um halo pontilhado em volta
+        // 3x3 bulb with a light center; when lit, it gets a dithered halo
         if (lit && (lv > 0 || opt.layer)) {
           const a = br * Math.max(opt.layer ? 0.6 : 0, Math.min(1, lv / 16));
           c.globalAlpha = 0.22 * a;
@@ -1058,7 +1058,7 @@
       });
     drawBulbs(b);
     if (L) drawBulbs(L);
-    // topo
+    // topper
     const drawTop = (c) => {
       if (tree && sel.top && sel.top !== "none") {
         const im = images[sel.top];
@@ -1089,8 +1089,8 @@
     };
     drawTop(b);
     if (L) drawTop(L);
-    // chão: presentes, pets e trem da frente, de trás para a frente
-    const chao = [];
+    // floor: gifts, pets and the front of the train, back to front
+    const floorItems = [];
     if (extras.has("e_gift")) {
       const st = currentGiftPalette();
       [
@@ -1100,50 +1100,50 @@
         [0, 370, 316],
       ].forEach(([k, px, yb]) => {
         const im = images["presente_" + st + "_" + (k + 1)];
-        if (im) chao.push({ y: yb, f: (c) => c.drawImage(im, px, yb - im.height + 1) });
+        if (im) floorItems.push({ y: yb, f: (c) => c.drawImage(im, px, yb - im.height + 1) });
       });
     }
     if (extras.has("e_dog")) {
       const im = images["cachorro_" + (reducedMotion || opt.still ? 1 : (Math.floor(t * 3) % 2) + 1)];
-      chao.push({ y: 336, f: (c) => c.drawImage(im, 396, 336 - im.height + 1) });
+      floorItems.push({ y: 336, f: (c) => c.drawImage(im, 396, 336 - im.height + 1) });
     }
-    let gatoNaArvore = null;
+    let catInTree = null;
     if (extras.has("e_cat")) {
       const cyc = reducedMotion || opt.still ? 0 : t % 9;
-      // pulo para a árvore e volta: rápidos e baixos
+      // jump into the tree and back: quick and low
       if (cyc < 5.8)
-        chao.push({ y: 332, f: (c) => c.drawImage(images.gato_1, 178, 332 - images.gato_1.height + 1) });
+        floorItems.push({ y: 332, f: (c) => c.drawImage(images.gato_1, 178, 332 - images.gato_1.height + 1) });
       else if (cyc < 6.2) {
         const k = (cyc - 5.8) / 0.4;
         const im = images.gato_2;
         const px = Math.round(178 + k * 70),
           yb = Math.round(332 - k * 96 - Math.sin(k * Math.PI) * 8);
-        gatoNaArvore = (c) => drawMaybeFlipped(c, im, px, yb - im.height, true);
+        catInTree = (c) => drawMaybeFlipped(c, im, px, yb - im.height, true);
       } else if (cyc < 7.9) {
-        gatoNaArvore = (c) => c.drawImage(images.gato_3, 262, 190);
+        catInTree = (c) => c.drawImage(images.gato_3, 262, 190);
       } else if (cyc < 8.25) {
         const k = (cyc - 7.9) / 0.35;
         const im = images.gato_2;
         const px = Math.round(256 - k * 80),
           yb = Math.round(236 + k * 96 - Math.sin(k * Math.PI) * 3);
-        gatoNaArvore = (c) => c.drawImage(im, px, yb - im.height);
-      } else chao.push({ y: 332, f: (c) => c.drawImage(images.gato_1, 178, 332 - images.gato_1.height + 1) });
+        catInTree = (c) => c.drawImage(im, px, yb - im.height);
+      } else floorItems.push({ y: 332, f: (c) => c.drawImage(images.gato_1, 178, 332 - images.gato_1.height + 1) });
     }
-    if (trem && trem.front)
-      chao.push({
-        y: trem.y + trem.im.height,
-        f: (c) => drawMaybeFlipped(c, trem.im, trem.x, trem.y, false),
+    if (train && train.front)
+      floorItems.push({
+        y: train.y + train.im.height,
+        f: (c) => drawMaybeFlipped(c, train.im, train.x, train.y, false),
       });
-    chao.sort((a, c) => a.y - c.y).forEach((e) => e.f(b));
-    if (gatoNaArvore) gatoNaArvore(b);
-    // o que fica na frente das luzes apaga essas partes da camada de luz
+    floorItems.sort((a, c) => a.y - c.y).forEach((e) => e.f(b));
+    if (catInTree) catInTree(b);
+    // whatever is in front of the lights erases those parts of the light layer
     if (L) {
       L.globalCompositeOperation = "destination-out";
-      chao.forEach((e) => e.f(L));
-      if (gatoNaArvore) gatoNaArvore(L);
+      floorItems.forEach((e) => e.f(L));
+      if (catInTree) catInTree(L);
       L.globalCompositeOperation = "source-over";
     }
-    // recorte do meio para a tela
+    // middle crop for the screen
     if (x) {
       x.imageSmoothingEnabled = false;
       x.drawImage(sceneBuffer, (SCENE_W - W) >> 1, 0, W, H, 0, 0, W, H);
@@ -1151,8 +1151,8 @@
     return bulbs.length;
   }
 
-  /* ---------- palco: cenário estendido (parede e piso continuam embaixo do card), escala inteira ---------- */
-  // extensões: as sem luz de todas as salas carregam aos poucos assim que o jogo abre; as com luz, só das últimas salas
+  /* ---------- stage: extended scene (wall and floor continue under the card), integer scale ---------- */
+  // extensions: unlit ones for every room load gradually once the game opens; lit ones only for the most recent rooms
   const extImages = {},
     extLitImages = {},
     extLitOrder = [];
@@ -1215,7 +1215,7 @@
       base = getExtImage(id),
       lit = gameState.phase !== "build" || gameState.step >= 5 ? getExtLitImage(id) : null;
     if (!base) {
-      // enquanto a extensão carrega: as bordas da sala esticadas, sem faixa escura
+      // while the extension loads: the room edges are stretched, with no dark band
       const w = Math.round(SCENE_W * k),
         h = Math.round(SCENE_H * k);
       x.drawImage(sceneBuffer, 0, 0, 1, SCENE_H, 0, g.y0, g.x0, h);
@@ -1261,7 +1261,7 @@
       Math.round(SCENE_W * k),
       Math.round(SCENE_H * k),
     );
-    // ao acender: a sala escurece um pouco, as luzes acendem e fica uma vinheta nas bordas
+    // when lighting up: the room darkens a little, the lights turn on and the edges get a vignette
     if (opt.dark > 0) {
       x.fillStyle = "rgba(19,0,0," + opt.dark.toFixed(3) + ")";
       x.fillRect(0, 0, g.W, g.H);
@@ -1291,7 +1291,7 @@
         Math.round(SCENE_H * k),
       );
   }
-  /* escolha do cenário antes de clicar em um: a vila da tela inicial ocupa a tela, como na abertura */
+  /* scene step before picking one: the start-screen village fills the screen, as in the opening */
   function drawVillage(t) {
     const g = stage,
       x = stageCtx,
@@ -1313,7 +1313,7 @@
     x.fillStyle = PALETTE.noite;
     x.fillRect(0, 0, W, H);
     x.fillStyle = PALETTE.ceu;
-    x.fillRect(0, oy + ah - 1, W, H - (oy + ah) + 1); // continua no tom da última linha da vila
+    x.fillRect(0, oy + ah - 1, W, H - (oy + ah) + 1); // below the village: same color as its last row
     x.drawImage(images.bg_inicio, ox, oy, aw, ah);
     const fs = Math.max(5, Math.round(5 * s * 0.8));
     snowflakes.forEach((p) => {
@@ -1329,7 +1329,7 @@
     });
   }
 
-  /* ---------- tela inicial ---------- */
+  /* ---------- start screen ---------- */
   const snowflakes = Array.from({ length: 120 }, () => ({
     x: Math.random(),
     y: Math.random(),
@@ -1348,8 +1348,8 @@
       x.fillRect(0, 0, W, H);
       return;
     }
-    // escala: cobre a largura sem cortar o miolo de 360 px; no celular em pé, encaixa o miolo na largura
-    // em pé, mostra os 300 px do meio (o logo cabe inteiro); deitado, cobre a tela sem cortar o miolo de 360
+    // scale: covers the width without cropping the 360 px core; on portrait phones, fits the core to the width
+    // portrait shows the middle 300 px (the whole logo fits); landscape covers the screen without cropping the 360 core
     let s = Math.max(W / SCENE_W, H / SCENE_H);
     s = Math.min(s, H > W ? W / 300 : W / 360);
     const aw = Math.round(SCENE_W * s),
@@ -1358,9 +1358,9 @@
       oy = Math.max(0, Math.round((H - ah) * 0.62));
     const bg = images.bg_inicio;
     x.fillStyle = PALETTE.noite;
-    x.fillRect(0, 0, W, oy + 1); // céu continua para cima
+    x.fillRect(0, 0, W, oy + 1); // sky continues upward
     x.fillStyle = PALETTE.ceu;
-    x.fillRect(0, oy + ah - 1, W, H - (oy + ah) + 1); // continua no tom da última linha da vila       // neve na sombra continua para baixo
+    x.fillRect(0, oy + ah - 1, W, H - (oy + ah) + 1); // below the village: same color as its last row
     if (ox > 0) {
       x.fillStyle = PALETTE.noite;
       x.fillRect(0, oy, ox + 1, ah);
@@ -1442,7 +1442,7 @@
       cv.style.height = innerHeight + "px";
       return;
     }
-    // o cenário ocupa a tela inteira em escala inteira; o miolo de 360 px de arte fica sempre fora do card
+    // the scene fills the screen at integer scale; the 360 px art core always stays clear of the card
     const W = Math.round(innerWidth * dpr),
       H = Math.round(innerHeight * dpr);
     if (stageCanvas.width !== W || stageCanvas.height !== H) {
@@ -1464,7 +1464,7 @@
       x0 = Math.round(W / 2 - SCENE_DATA.cx * k);
       y0 = Math.round(head * dpr);
       const topN = Math.round(head + (340 * k) / dpr);
-      // no resultado, o card aberto sobe só o necessário para caber o texto inteiro e os botões
+      // on the result, the expanded card rises only enough to fit the full text and the buttons
       const topB =
         gameState.phase === "result"
           ? Math.min(topN, Math.round(innerHeight - resultNeed()))
@@ -1480,7 +1480,7 @@
       pn.style.top = "";
       cr = gameState.cardOff ? 0 : Math.round((pn.offsetLeft + pn.offsetWidth + 12) * dpr);
       const free = W - cr;
-      // só o trecho da arte com árvore, presentes e bichos (x 165..475) precisa ficar fora do card
+      // only the part of the art with the tree, gifts and pets (x 165..475) must stay clear of the card
       k = Math.floor(H / 360);
       while (k > 1 && free < 310 * k) k--;
       if (free < 310 * k) k = Math.max(0.5, free / 310);
@@ -1491,7 +1491,7 @@
     stage = { W, H, k, x0, y0, cr, portrait: isPortrait() };
     placeCardToggle();
   }
-  // altura que o resultado precisa com o texto completo (mede o texto inteiro e guarda como altura mínima)
+  // height the result needs with the full text (measures the whole text and keeps it as the minimum height)
   function resultNeed() {
     const box = $("resultBox"),
       p = $("ptext");
@@ -1514,7 +1514,7 @@
     });
     return h + (parseFloat(cs.rowGap) || 0) * (kids.length - 1) + 2;
   }
-  // botão de esconder/mostrar o card: preso à borda do card quando ele aparece
+  // hide/show card button: attached to the card edge while the card is visible
   function placeCardToggle() {
     const b = $("cardToggle"),
       ex = $("cardExpand");
@@ -1531,9 +1531,9 @@
     const p = $("panel"),
       l = p.offsetLeft,
       t = p.offsetTop,
-      w = p.offsetWidth; // sem o deslocamento da animação
+      w = p.offsetWidth; // without the animation offset
     if (isPortrait()) {
-      const top = Math.round((parseFloat(p.style.top) || t) + 10); // celular: canto superior direito do card
+      const top = Math.round((parseFloat(p.style.top) || t) + 10); // phone: top-right corner of the card
       b.style.left = Math.round(l + w - 14 - 36) + "px";
       b.style.top = top + "px";
       if (ex) {
@@ -1614,7 +1614,7 @@
     const key = kind + id;
     if (thumbCache[key]) return thumbCache[key];
     let c;
-    const caixa = (w, h, ims) => {
+    const thumbCanvas = (w, h, ims) => {
       const [cc, x] = makeCanvas(w, h);
       x.imageSmoothingEnabled = false;
       ims.forEach(([im, dx, dy]) => {
@@ -1629,11 +1629,11 @@
       c = cc;
     } else if (kind === "tree") {
       const im = images["tree_" + id];
-      c = caixa(im.width, im.height, [[im, 0, 0]]);
+      c = thumbCanvas(im.width, im.height, [[im, 0, 0]]);
     } else if (kind === "orn") {
       const o = ORNAMENTS.find((q) => q.id === id);
       const im = images[o.vars[0]] || images[o.id];
-      c = caixa(28, 28, [[im, (28 - im.width) >> 1, (28 - im.height) >> 1]]);
+      c = thumbCanvas(28, 28, [[im, (28 - im.width) >> 1, (28 - im.height) >> 1]]);
     } else if (kind === "top") {
       if (id === "none") {
         const [cc, x] = makeCanvas(40, 40);
@@ -1641,7 +1641,7 @@
         c = cc;
       } else {
         const im = images[id];
-        c = caixa(44, 44, [[im, (44 - im.width) >> 1, (44 - im.height) >> 1]]);
+        c = thumbCanvas(44, 44, [[im, (44 - im.width) >> 1, (44 - im.height) >> 1]]);
       }
     } else if (kind === "light") {
       const L = LIGHT_STRINGS.find((l) => l.id === id);
@@ -1663,13 +1663,13 @@
       const g1 = images.presente_classico_3,
         g2 = images.presente_classico_1;
       if (id === "e_gift")
-        c = caixa(56, 34, [
+        c = thumbCanvas(56, 34, [
           [g1, 6, 34 - g1.height],
           [g2, 6 + g1.width - 6, 34 - g2.height],
         ]);
-      if (id === "e_train") c = caixa(70, 34, [[images.trem_1, 2, 2]]);
-      if (id === "e_dog") c = caixa(66, 66, [[images.cachorro_1, 1, 1]]);
-      if (id === "e_cat") c = caixa(54, 56, [[images.gato_1, 1, 1]]);
+      if (id === "e_train") c = thumbCanvas(70, 34, [[images.trem_1, 2, 2]]);
+      if (id === "e_dog") c = thumbCanvas(66, 66, [[images.cachorro_1, 1, 1]]);
+      if (id === "e_cat") c = thumbCanvas(54, 56, [[images.gato_1, 1, 1]]);
     }
     return (thumbCache[key] = c);
   }
@@ -1813,7 +1813,7 @@
     const sorted = STYLE_IDS.map((k) => [k, pts[k] || 0]).sort((a, b) => b[1] - a[1]);
     if (items <= 3) return { style: "min", pts, items, total };
     const strong = sorted.filter(([, v]) => v >= 2).length;
-    // Maximalista: 7+ tipos de enfeite, 6+ estilos com 2+ pontos e nenhum estilo com 22% ou mais dos pontos (extras não contam)
+    // Maximalist: 7+ ornament types, 6+ styles with 2+ points and no style with 22% or more of the points (extras don't count)
     if (sel.orn.length >= 7 && strong >= 6 && sorted[0][1] / total < 0.22)
       return { style: "max", pts, items, total };
     const best = sorted[0][1];
@@ -2197,7 +2197,7 @@
     en: ["Hide options", "Options", "Expand", "Collapse"],
     es: ["Ocultar opciones", "Opciones", "Expandir", "Contraer"],
   };
-  // card fechado: o botão mostra o título do card (a etapa atual ou o estilo do resultado)
+  // collapsed card: the button shows the card title (the current step or the result style)
   function cardTitle() {
     const u = uiText();
     if (gameState.phase === "build") return u.steps[gameState.step];
@@ -2222,7 +2222,7 @@
   }
   gameState.cardOff = false;
   gameState.cardBig = false;
-  // três alturas no celular: fechado, normal e aberto; no computador, só aberto/fechado
+  // three heights on phones: hidden, normal and expanded; on desktop, only shown/hidden
   function setCardState(st) {
     gameState.cardOff = st === "off";
     gameState.cardBig = st === "big" && isPortrait();
@@ -2244,7 +2244,7 @@
   $("cardExpand").addEventListener("click", () => {
     setCardState(gameState.cardBig ? "normal" : "big");
   });
-  // arrastar a folha no celular: para cima abre mais, para baixo fecha (como um modal)
+  // dragging the sheet on phones: up expands, down collapses (like a modal)
   (() => {
     const pn = $("panel"),
       tg = $("cardToggle");
@@ -2317,42 +2317,54 @@
     });
     updateCardToggleText();
   };
-  // contagem de uso (GoatCounter: só conta no site publicado, sem cookies nem dados pessoais)
+  // usage analytics (GoatCounter: counts only on the published site, no cookies or personal data)
   function track(n) {
     try {
       const g = window.goatcounter;
       if (g && g.count) g.count({ path: n, title: n, event: true });
     } catch (e) {}
   }
-  $("ctaBtn").addEventListener("click", () => track("comecou"));
+  // event names use each item's English name, e.g. "scene/game-room", "ornament/capybara"
+  const slug = (t) =>
+    t
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+  const enName = (list, id) => {
+    const it = list.find((o) => o.id === id);
+    return it ? slug(it.name.en) : id;
+  };
+  $("ctaBtn").addEventListener("click", () => track("started"));
   const _startReveal = startReveal;
   startReveal = function () {
     _startReveal();
     const s = gameState.sel;
     [
-      "acendeu",
-      "estilo/" + gameState.result.style,
-      "cenario/" + s.bg,
-      "arvore/" + s.tree,
-      "topo/" + (s.top || "nenhum"),
+      "lit-tree",
+      "style/" + slug(STYLE_NAMES[gameState.result.style].en),
+      "scene/" + enName(ROOMS, s.bg),
+      "tree/" + enName(TREES, s.tree),
+      "topper/" + (s.top ? enName(TOPPERS, s.top) : "none"),
     ].forEach(track);
-    s.orn.forEach((o) => track("enfeite/" + o));
-    s.lights.forEach((l) => track("luz/" + l));
-    s.extras.forEach((e) => track("extra/" + e));
+    s.orn.forEach((o) => track("ornament/" + enName(ORNAMENTS_IN_ORDER, o)));
+    s.lights.forEach((l) => track("lights/" + enName(LIGHT_STRINGS, l)));
+    s.extras.forEach((e) => track("extra/" + enName(EXTRAS, e)));
   };
   const _saveImage = saveImage;
   saveImage = function () {
-    track("salvou-imagem");
+    track("saved-image");
     return _saveImage();
   };
   const _share = share;
   share = function () {
-    track("compartilhou");
+    track("shared");
     return _share();
   };
   const _restart = restart;
   restart = function () {
-    track("montou-outra");
+    track("played-again");
     _restart();
   };
   applyLanguage();
