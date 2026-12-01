@@ -2317,6 +2317,44 @@
     });
     updateCardToggleText();
   };
+  // contagem de uso (GoatCounter: só conta no site publicado, sem cookies nem dados pessoais)
+  function track(n) {
+    try {
+      const g = window.goatcounter;
+      if (g && g.count) g.count({ path: n, title: n, event: true });
+    } catch (e) {}
+  }
+  $("ctaBtn").addEventListener("click", () => track("comecou"));
+  const _startReveal = startReveal;
+  startReveal = function () {
+    _startReveal();
+    const s = gameState.sel;
+    [
+      "acendeu",
+      "estilo/" + gameState.result.style,
+      "cenario/" + s.bg,
+      "arvore/" + s.tree,
+      "topo/" + (s.top || "nenhum"),
+    ].forEach(track);
+    s.orn.forEach((o) => track("enfeite/" + o));
+    s.lights.forEach((l) => track("luz/" + l));
+    s.extras.forEach((e) => track("extra/" + e));
+  };
+  const _saveImage = saveImage;
+  saveImage = function () {
+    track("salvou-imagem");
+    return _saveImage();
+  };
+  const _share = share;
+  share = function () {
+    track("compartilhou");
+    return _share();
+  };
+  const _restart = restart;
+  restart = function () {
+    track("montou-outra");
+    _restart();
+  };
   applyLanguage();
   layout();
   requestAnimationFrame(drawFrame);
