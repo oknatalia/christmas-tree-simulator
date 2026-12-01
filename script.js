@@ -2318,24 +2318,90 @@
     updateCardToggleText();
   };
   // usage analytics (GoatCounter: counts only on the published site, no cookies or personal data)
+  // events wait in a queue until the GoatCounter script (loaded async) is ready
+  const trackQueue = [];
+  let trackTries = 0;
+  function flushTrack() {
+    const g = window.goatcounter;
+    if (g && g.count) {
+      while (trackQueue.length) {
+        const n = trackQueue.shift();
+        try {
+          g.count({ path: n, title: n, event: true });
+        } catch (e) {}
+      }
+      return;
+    }
+    if (trackTries++ < 40) setTimeout(flushTrack, 500);
+  }
   function track(n) {
-    try {
-      const g = window.goatcounter;
-      if (g && g.count) g.count({ path: n, title: n, event: true });
-    } catch (e) {}
+    trackQueue.push(n);
+    flushTrack();
   }
   // event names use each item's English name, e.g. "scene/game-room", "ornament/capybara"
   const slug = (t) =>
     t
       .toLowerCase()
-      .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
   const enName = (list, id) => {
     const it = list.find((o) => o.id === id);
     return it ? slug(it.name.en) : id;
   };
+  // device, operating system and browser, read from the user agent once per visit
+  function visitorInfo() {
+    const ua = navigator.userAgent,
+      touch = navigator.maxTouchPoints || 0;
+    const iPad = /iPad/.test(ua) || (/Macintosh/.test(ua) && touch > 1);
+    const device =
+      iPad || /Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua))
+        ? "tablet"
+        : /Mobi|iPhone|iPod|Android/.test(ua)
+          ? "mobile"
+          : "desktop";
+    const os =
+      /iPhone|iPod/.test(ua) || iPad
+        ? "ios"
+        : /Android/.test(ua)
+          ? "android"
+          : /Windows/.test(ua)
+            ? "windows"
+            : /CrOS/.test(ua)
+              ? "chromeos"
+              : /Macintosh|Mac OS X/.test(ua)
+                ? "macos"
+                : /Linux/.test(ua)
+                  ? "linux"
+                  : "other";
+    const browser = /LinkedInApp/.test(ua)
+      ? "linkedin-app"
+      : /FBAN|FBAV/.test(ua)
+        ? "facebook-app"
+        : /Instagram/.test(ua)
+          ? "instagram-app"
+          : /SamsungBrowser/.test(ua)
+            ? "samsung-internet"
+            : /EdgA?\/|EdgiOS/.test(ua)
+              ? "edge"
+              : /OPR\/|Opera/.test(ua)
+                ? "opera"
+                : /FxiOS|Firefox\//.test(ua)
+                  ? "firefox"
+                  : /CriOS|Chrome\//.test(ua)
+                    ? "chrome"
+                    : /Safari\//.test(ua)
+                      ? "safari"
+                      : "other";
+    return { device, os, browser };
+  }
+  {
+    const v = visitorInfo();
+    ["device/" + v.device, "os/" + v.os, "browser/" + v.browser, "language/" + gameState.lang].forEach(track);
+  }
+  ["langStart", "langChip"].forEach((id) =>
+    $(id).addEventListener("change", () => track("language-changed/" + gameState.lang)),
+  );
+  $("soundChip").addEventListener("click", () => track("sound/" + (gameState.sound ? "on" : "off")));
   $("ctaBtn").addEventListener("click", () => track("started"));
   const _startReveal = startReveal;
   startReveal = function () {
@@ -2343,10 +2409,11 @@
     const s = gameState.sel;
     [
       "lit-tree",
+      "played-in/" + gameState.lang,
       "style/" + slug(STYLE_NAMES[gameState.result.style].en),
       "scene/" + enName(ROOMS, s.bg),
       "tree/" + enName(TREES, s.tree),
-      "topper/" + (s.top ? enName(TOPPERS, s.top) : "none"),
+      "topper/" + (s.top && s.top !== "none" ? enName(TOPPERS, s.top) : "none"),
     ].forEach(track);
     s.orn.forEach((o) => track("ornament/" + enName(ORNAMENTS_IN_ORDER, o)));
     s.lights.forEach((l) => track("lights/" + enName(LIGHT_STRINGS, l)));
